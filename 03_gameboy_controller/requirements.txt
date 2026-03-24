@@ -1,2 +1,2 @@
 pyserial==3.5
-pynput==1.7.6
+evdev==1.9.3

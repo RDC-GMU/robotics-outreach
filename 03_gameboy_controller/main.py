@@ -11,11 +11,15 @@ VRX_PIN = 34
 VRY_PIN = 35
 JOY_BTN_PIN = 32
 
-# 2. Discrete Buttons (A, B, START, SELECT)
+# 2. Discrete Buttons (A, B, X, Y, L, R, START, SELECT)
 # We will use internal PULL_UP resistors, so the button should connect the pin directly to GND.
 BUTTON_PINS = {
     "A": 25,
     "B": 26,
+    "X": 13,
+    "Y": 16,
+    "L": 17,
+    "R": 18,
     "START": 27,
     "SELECT": 14,
     "JOY_BTN": JOY_BTN_PIN # Map the joystick click to an action
@@ -44,9 +48,15 @@ joystick_states = {"UP": False, "DOWN": False, "LEFT": False, "RIGHT": False}
 # We set thresholds to determine when the stick is pushed far enough.
 THRESHOLD_LOW = 20000
 THRESHOLD_HIGH = 45000
+HYSTERESIS = 5000 # Prevents rapid toggling (jitter) when holding the stick at the edge
 
 # Debounce delay (milliseconds)
 DEBOUNCE_MS = 20
+
+# 3. Onboard LED for status heartbeat (usually GPIO 2)
+led = machine.Pin(2, machine.Pin.OUT)
+last_blink = time.ticks_ms()
+BLINK_INTERVAL = 500
 
 print("ESP32 Gameboy Controller (with Joystick) Started!")
 print("Waiting for input...")
@@ -58,15 +68,12 @@ try:
         y_val = adc_y.read_u16()
         
         # Determine discrete directions based on analog thresholds.
-        # Note: If your UP/DOWN or LEFT/RIGHT are inverted, you can swap the > and < here.
-        # Assuming typical module orientation: 
-        # X High = Right, X Low = Left
-        # Y High = Down, Y Low = Up
+        # We use hysteresis to prevent rapid toggling if the stick hovers at the threshold.
         current_joy = {
-            "LEFT": x_val < THRESHOLD_LOW,
-            "RIGHT": x_val > THRESHOLD_HIGH,
-            "UP": y_val < THRESHOLD_LOW,
-            "DOWN": y_val > THRESHOLD_HIGH
+            "LEFT": x_val < (THRESHOLD_LOW + HYSTERESIS if joystick_states["LEFT"] else THRESHOLD_LOW),
+            "RIGHT": x_val > (THRESHOLD_HIGH - HYSTERESIS if joystick_states["RIGHT"] else THRESHOLD_HIGH),
+            "UP": y_val < (THRESHOLD_LOW + HYSTERESIS if joystick_states["UP"] else THRESHOLD_LOW),
+            "DOWN": y_val > (THRESHOLD_HIGH - HYSTERESIS if joystick_states["DOWN"] else THRESHOLD_HIGH)
         }
         
         # Check if any direction state has changed
@@ -88,6 +95,12 @@ try:
                 state_str = "PRESSED" if is_pressed else "RELEASED"
                 print(f"GBA:{name}:{state_str}")
                 
+        # --- 3. Heartbeat LED ---
+        current_ticks = time.ticks_ms()
+        if time.ticks_diff(current_ticks, last_blink) >= BLINK_INTERVAL:
+            led.value(not led.value())
+            last_blink = current_ticks
+
         # Small delay to prevent overwhelming the serial connection
         time.sleep_ms(DEBOUNCE_MS)
 

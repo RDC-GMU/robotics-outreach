@@ -54,7 +54,7 @@ for f in "$TARGET_DIR"/*.py; do
     if [ -f "$f" ]; then
         FILENAME=$(basename "$f")
         echo "  -> Uploading $FILENAME..."
-        mpremote cp "$f" ":$FILENAME"
+        sudo "$(which mpremote)" cp "$f" ":$FILENAME"
         if [ $? -ne 0 ]; then
             echo "Error: Failed to upload $FILENAME. Is the ESP32 connected?"
             deactivate
@@ -65,7 +65,7 @@ done
 
 echo ""
 echo "Upload complete! Soft resetting board to run code..."
-mpremote soft-reset
+sudo "$(which mpremote)" soft-reset
 
 deactivate
 echo "Done!"

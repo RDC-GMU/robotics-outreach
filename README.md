@@ -8,6 +8,8 @@ Welcome to the Robotics Outreach repository! This project contains examples and 
 *   **`01_servo_control/`**: A basic example demonstrating how to control an RC servo motor using Hardware PWM. Perfect for learning how to move robot arms or steering mechanisms.
 *   **`02_ultrasonic_radar/`**: A "Radar" example using an HC-SR04 ultrasonic distance sensor mounted on a servo motor. It sweeps the sensor back and forth to map distances, mimicking a radar scanner.
 *   **`03_gameboy_controller/`**: A custom gamepad using an analog joystick module and discrete buttons to control PC Gameboy emulators (like VisualBoyAdvance or mGBA). Great for playing games like Pokémon Emerald with your own hardware!
+*   **`04_yolo_object_detection/`**: A pure PC-based example using a USB webcam and AI (Ultralytics YOLOv8) to perform real-time object detection. A great starting point for computer vision concepts before integrating them with robotics!
+
 
 ## Getting Started
 

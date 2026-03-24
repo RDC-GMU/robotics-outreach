@@ -65,7 +65,7 @@ if [ -z "$PORT" ]; then
 fi
 
 echo "Erasing flash on $PORT..."
-esptool.py --port "$PORT" erase_flash
+sudo "$(which esptool.py)" --port "$PORT" erase_flash
 
 if [ $? -ne 0 ]; then
     echo "Error: Failed to erase flash. Please check the port and try again."
@@ -74,7 +74,7 @@ if [ $? -ne 0 ]; then
 fi
 
 echo "Flashing MicroPython to $PORT..."
-esptool.py --port "$PORT" --baud 460800 write_flash 0x1000 "$FIRMWARE_FILE"
+sudo "$(which esptool.py)" --port "$PORT" --baud 460800 write_flash 0x1000 "$FIRMWARE_FILE"
 
 if [ $? -eq 0 ]; then
     echo ""
